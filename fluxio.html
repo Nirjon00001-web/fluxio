@@ -1,0 +1,651 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Fluxio — Build Anything with AI</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #080b12;
+      --surface: #0e1220;
+      --border: rgba(255,255,255,0.07);
+      --accent: #00f0ff;
+      --accent2: #7b61ff;
+      --accent3: #ff4d8d;
+      --text: #e8eaf0;
+      --muted: #6b7280;
+      --glow: 0 0 40px rgba(0,240,255,0.15);
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+
+    /* === BACKGROUND MESH === */
+    .bg-mesh {
+      position: fixed; inset: 0; z-index: 0; pointer-events: none;
+      background:
+        radial-gradient(ellipse 80% 60% at 20% 10%, rgba(0,240,255,0.07) 0%, transparent 60%),
+        radial-gradient(ellipse 60% 50% at 80% 80%, rgba(123,97,255,0.08) 0%, transparent 60%),
+        radial-gradient(ellipse 50% 40% at 60% 30%, rgba(255,77,141,0.05) 0%, transparent 50%);
+    }
+
+    .grain {
+      position: fixed; inset: 0; z-index: 0; pointer-events: none; opacity: 0.03;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+      background-size: 200px;
+    }
+
+    /* === NAV === */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 20px 40px;
+      background: rgba(8,11,18,0.8);
+      backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .logo {
+      font-family: 'Syne', sans-serif;
+      font-weight: 800; font-size: 1.5rem;
+      letter-spacing: -0.03em;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+
+    .logo span { color: var(--accent3); -webkit-text-fill-color: var(--accent3); }
+
+    .nav-links { display: flex; gap: 32px; align-items: center; }
+    .nav-links a {
+      color: var(--muted); text-decoration: none; font-size: 0.9rem;
+      font-weight: 500; letter-spacing: 0.02em;
+      transition: color 0.2s;
+    }
+    .nav-links a:hover { color: var(--text); }
+
+    .nav-cta {
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      color: #000 !important; padding: 10px 22px; border-radius: 8px;
+      font-weight: 600 !important; font-size: 0.88rem !important;
+      transition: opacity 0.2s, transform 0.2s !important;
+    }
+    .nav-cta:hover { opacity: 0.85; transform: translateY(-1px); }
+
+    /* === HERO === */
+    .hero {
+      position: relative; z-index: 1;
+      min-height: 100vh;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      text-align: center;
+      padding: 120px 24px 80px;
+    }
+
+    .badge {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: rgba(0,240,255,0.08);
+      border: 1px solid rgba(0,240,255,0.2);
+      border-radius: 100px; padding: 6px 16px;
+      font-size: 0.78rem; font-weight: 500;
+      color: var(--accent); letter-spacing: 0.05em;
+      text-transform: uppercase;
+      margin-bottom: 32px;
+      animation: fadeUp 0.8s ease both;
+    }
+
+    .badge-dot {
+      width: 6px; height: 6px; border-radius: 50%;
+      background: var(--accent);
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(0.8); }
+    }
+
+    .hero h1 {
+      font-family: 'Syne', sans-serif;
+      font-size: clamp(2.8rem, 8vw, 6rem);
+      font-weight: 800;
+      line-height: 1.05;
+      letter-spacing: -0.04em;
+      max-width: 900px;
+      animation: fadeUp 0.8s 0.1s ease both;
+    }
+
+    .hero h1 .line2 {
+      background: linear-gradient(90deg, var(--accent), var(--accent2), var(--accent3));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .hero p {
+      font-size: clamp(1rem, 2.5vw, 1.2rem);
+      color: var(--muted); max-width: 560px;
+      line-height: 1.7; margin-top: 24px;
+      font-weight: 300;
+      animation: fadeUp 0.8s 0.2s ease both;
+    }
+
+    .hero-btns {
+      display: flex; gap: 16px; margin-top: 40px; flex-wrap: wrap; justify-content: center;
+      animation: fadeUp 0.8s 0.3s ease both;
+    }
+
+    .btn-primary {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      color: #000; font-weight: 600; font-size: 0.95rem;
+      padding: 14px 32px; border-radius: 10px;
+      text-decoration: none; border: none; cursor: pointer;
+      transition: transform 0.2s, box-shadow 0.2s;
+      box-shadow: 0 0 30px rgba(0,240,255,0.2);
+    }
+    .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 0 50px rgba(0,240,255,0.35); }
+
+    .btn-secondary {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text); font-weight: 500; font-size: 0.95rem;
+      padding: 14px 32px; border-radius: 10px;
+      text-decoration: none; cursor: pointer;
+      transition: border-color 0.2s, background 0.2s;
+    }
+    .btn-secondary:hover { border-color: rgba(255,255,255,0.2); background: rgba(255,255,255,0.04); }
+
+    /* === PROMPT BOX === */
+    .prompt-wrap {
+      position: relative; margin-top: 64px; width: 100%; max-width: 720px;
+      animation: fadeUp 0.8s 0.4s ease both;
+    }
+
+    .prompt-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px 24px;
+      display: flex; align-items: center; gap: 16px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.4), var(--glow);
+      transition: border-color 0.3s;
+    }
+    .prompt-box:focus-within { border-color: rgba(0,240,255,0.3); }
+
+    .prompt-icon { font-size: 1.3rem; flex-shrink: 0; }
+
+    .prompt-input {
+      flex: 1; background: transparent; border: none; outline: none;
+      color: var(--text); font-family: 'DM Sans', sans-serif;
+      font-size: 1rem; font-weight: 400;
+    }
+    .prompt-input::placeholder { color: var(--muted); }
+
+    .prompt-btn {
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      border: none; cursor: pointer;
+      border-radius: 10px; padding: 10px 20px;
+      color: #000; font-weight: 600; font-size: 0.88rem;
+      font-family: 'DM Sans', sans-serif;
+      transition: opacity 0.2s, transform 0.2s;
+      white-space: nowrap;
+    }
+    .prompt-btn:hover { opacity: 0.85; transform: scale(1.03); }
+
+    .prompt-suggestions {
+      display: flex; gap: 10px; margin-top: 12px;
+      flex-wrap: wrap; justify-content: center;
+    }
+    .suggestion {
+      font-size: 0.78rem; color: var(--muted);
+      background: rgba(255,255,255,0.04);
+      border: 1px solid var(--border);
+      padding: 5px 12px; border-radius: 100px;
+      cursor: pointer; transition: color 0.2s, border-color 0.2s;
+    }
+    .suggestion:hover { color: var(--accent); border-color: rgba(0,240,255,0.3); }
+
+    /* === STATS === */
+    .stats {
+      position: relative; z-index: 1;
+      display: flex; justify-content: center; gap: 64px;
+      padding: 48px 24px;
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+
+    .stat { text-align: center; }
+    .stat-num {
+      font-family: 'Syne', sans-serif;
+      font-size: 2.2rem; font-weight: 800;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .stat-label { font-size: 0.82rem; color: var(--muted); margin-top: 4px; }
+
+    /* === FEATURES === */
+    .section {
+      position: relative; z-index: 1;
+      padding: 100px 24px;
+      max-width: 1200px; margin: 0 auto;
+    }
+
+    .section-tag {
+      font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.12em;
+      color: var(--accent); font-weight: 600; margin-bottom: 16px;
+    }
+
+    .section-title {
+      font-family: 'Syne', sans-serif;
+      font-size: clamp(1.8rem, 4vw, 3rem);
+      font-weight: 800; letter-spacing: -0.03em;
+      line-height: 1.1; max-width: 600px;
+    }
+
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 20px; margin-top: 60px;
+    }
+
+    .feature-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px; padding: 32px;
+      transition: border-color 0.3s, transform 0.3s, box-shadow 0.3s;
+      position: relative; overflow: hidden;
+    }
+    .feature-card::before {
+      content: ''; position: absolute; inset: 0;
+      background: linear-gradient(135deg, rgba(0,240,255,0.03), transparent);
+      opacity: 0; transition: opacity 0.3s;
+    }
+    .feature-card:hover::before { opacity: 1; }
+    .feature-card:hover {
+      border-color: rgba(0,240,255,0.2);
+      transform: translateY(-4px);
+      box-shadow: 0 20px 40px rgba(0,0,0,0.3), 0 0 30px rgba(0,240,255,0.08);
+    }
+
+    .feature-icon {
+      width: 48px; height: 48px; border-radius: 12px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.4rem; margin-bottom: 20px;
+    }
+
+    .icon-cyan { background: rgba(0,240,255,0.1); }
+    .icon-purple { background: rgba(123,97,255,0.1); }
+    .icon-pink { background: rgba(255,77,141,0.1); }
+    .icon-green { background: rgba(0,255,136,0.1); }
+    .icon-orange { background: rgba(255,165,0,0.1); }
+    .icon-blue { background: rgba(0,120,255,0.1); }
+
+    .feature-card h3 {
+      font-family: 'Syne', sans-serif;
+      font-size: 1.1rem; font-weight: 700; margin-bottom: 10px;
+    }
+    .feature-card p { color: var(--muted); font-size: 0.9rem; line-height: 1.65; }
+
+    /* === HOW IT WORKS === */
+    .how-wrap {
+      position: relative; z-index: 1;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      padding: 100px 24px;
+    }
+
+    .steps {
+      display: flex; gap: 0;
+      max-width: 900px; margin: 60px auto 0;
+      flex-direction: column;
+    }
+
+    .step {
+      display: flex; gap: 32px; align-items: flex-start;
+      padding: 32px 0; position: relative;
+    }
+    .step:not(:last-child)::after {
+      content: ''; position: absolute;
+      left: 23px; top: 72px; bottom: -32px;
+      width: 2px;
+      background: linear-gradient(to bottom, rgba(0,240,255,0.3), rgba(123,97,255,0.1));
+    }
+
+    .step-num {
+      width: 48px; height: 48px; flex-shrink: 0;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      display: flex; align-items: center; justify-content: center;
+      font-family: 'Syne', sans-serif; font-weight: 800; font-size: 1rem;
+      color: #000; position: relative; z-index: 1;
+    }
+
+    .step-content h3 {
+      font-family: 'Syne', sans-serif; font-weight: 700; font-size: 1.2rem;
+      margin-bottom: 8px;
+    }
+    .step-content p { color: var(--muted); line-height: 1.65; font-size: 0.92rem; }
+
+    /* === CTA SECTION === */
+    .cta-section {
+      position: relative; z-index: 1;
+      padding: 120px 24px; text-align: center;
+    }
+
+    .cta-card {
+      max-width: 800px; margin: 0 auto;
+      background: linear-gradient(135deg, rgba(0,240,255,0.06), rgba(123,97,255,0.06));
+      border: 1px solid rgba(0,240,255,0.15);
+      border-radius: 24px; padding: 80px 48px;
+      position: relative; overflow: hidden;
+    }
+
+    .cta-card::before {
+      content: ''; position: absolute;
+      top: -50%; left: -50%; width: 200%; height: 200%;
+      background: radial-gradient(ellipse 60% 60% at 50% 50%, rgba(0,240,255,0.05), transparent);
+      pointer-events: none;
+    }
+
+    .cta-card h2 {
+      font-family: 'Syne', sans-serif;
+      font-size: clamp(2rem, 5vw, 3.5rem);
+      font-weight: 800; letter-spacing: -0.04em;
+      margin-bottom: 20px; line-height: 1.1;
+    }
+
+    .cta-card p {
+      color: var(--muted); font-size: 1.05rem;
+      line-height: 1.7; max-width: 500px; margin: 0 auto 40px;
+    }
+
+    /* === FOOTER === */
+    footer {
+      position: relative; z-index: 1;
+      border-top: 1px solid var(--border);
+      padding: 40px 40px; text-align: center;
+      color: var(--muted); font-size: 0.85rem;
+    }
+
+    .footer-logo {
+      font-family: 'Syne', sans-serif; font-weight: 800; font-size: 1.2rem;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      margin-bottom: 12px;
+    }
+
+    /* === ANIMATIONS === */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(24px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .reveal {
+      opacity: 0; transform: translateY(30px);
+      transition: opacity 0.7s ease, transform 0.7s ease;
+    }
+    .reveal.visible { opacity: 1; transform: none; }
+
+    /* === FLOATING ORBS === */
+    .orb {
+      position: fixed; border-radius: 50%;
+      filter: blur(80px); pointer-events: none; z-index: 0;
+      animation: float 8s ease-in-out infinite;
+    }
+    .orb1 {
+      width: 400px; height: 400px;
+      background: rgba(0,240,255,0.04);
+      top: 10%; left: -10%;
+      animation-delay: 0s;
+    }
+    .orb2 {
+      width: 300px; height: 300px;
+      background: rgba(123,97,255,0.05);
+      top: 60%; right: -8%;
+      animation-delay: -3s;
+    }
+    .orb3 {
+      width: 250px; height: 250px;
+      background: rgba(255,77,141,0.04);
+      top: 40%; left: 50%;
+      animation-delay: -5s;
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0px) scale(1); }
+      33% { transform: translateY(-20px) scale(1.02); }
+      66% { transform: translateY(10px) scale(0.98); }
+    }
+
+    /* === RESPONSIVE === */
+    @media (max-width: 640px) {
+      nav { padding: 16px 20px; }
+      .nav-links { display: none; }
+      .hero { padding: 100px 20px 60px; }
+      .stats { gap: 32px; }
+      .section { padding: 60px 20px; }
+      .cta-card { padding: 48px 24px; }
+      footer { padding: 32px 20px; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="bg-mesh"></div>
+  <div class="grain"></div>
+  <div class="orb orb1"></div>
+  <div class="orb orb2"></div>
+  <div class="orb orb3"></div>
+
+  <!-- NAV -->
+  <nav>
+    <div class="logo">Flux<span>io</span></div>
+    <div class="nav-links">
+      <a href="#features">Features</a>
+      <a href="#how">How it works</a>
+      <a href="#cta" class="nav-cta">Get Started →</a>
+    </div>
+  </nav>
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="badge">
+      <span class="badge-dot"></span>
+      Powered by AI · Now in Beta
+    </div>
+
+    <h1>
+      Build Websites, Apps<br>
+      <span class="line2">&amp; AI Agents</span><br>
+      Just by Describing Them
+    </h1>
+
+    <p>
+      Fluxio turns your plain-language ideas into fully working digital products — no coding required. Describe what you want, and AI builds it instantly.
+    </p>
+
+    <div class="hero-btns">
+      <a href="#cta" class="btn-primary">⚡ Start Building Free</a>
+      <a href="#how" class="btn-secondary">See How It Works →</a>
+    </div>
+
+    <div class="prompt-wrap">
+      <div class="prompt-box">
+        <span class="prompt-icon">✦</span>
+        <input class="prompt-input" id="promptInput" type="text"
+          placeholder='Try: "Build me a portfolio website with dark theme..."' />
+        <button class="prompt-btn" onclick="handlePrompt()">Build →</button>
+      </div>
+      <div class="prompt-suggestions">
+        <span class="suggestion" onclick="fillPrompt('An e-commerce site for handmade jewelry')">🛍️ E-commerce site</span>
+        <span class="suggestion" onclick="fillPrompt('A task management app with AI suggestions')">📋 Task manager app</span>
+        <span class="suggestion" onclick="fillPrompt('An AI chatbot for customer support')">🤖 AI chatbot</span>
+        <span class="suggestion" onclick="fillPrompt('A personal portfolio with blog')">💼 Portfolio + Blog</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- STATS -->
+  <div class="stats reveal">
+    <div class="stat">
+      <div class="stat-num">10x</div>
+      <div class="stat-label">Faster than traditional dev</div>
+    </div>
+    <div class="stat">
+      <div class="stat-num">0</div>
+      <div class="stat-label">Lines of code needed</div>
+    </div>
+    <div class="stat">
+      <div class="stat-num">∞</div>
+      <div class="stat-label">Possibilities to build</div>
+    </div>
+    <div class="stat">
+      <div class="stat-num">Free</div>
+      <div class="stat-label">To get started</div>
+    </div>
+  </div>
+
+  <!-- FEATURES -->
+  <section class="section" id="features">
+    <div class="reveal">
+      <div class="section-tag">✦ What you get</div>
+      <div class="section-title">Everything You Need to Build, Launch &amp; Scale</div>
+    </div>
+
+    <div class="features-grid">
+      <div class="feature-card reveal">
+        <div class="feature-icon icon-cyan">🌐</div>
+        <h3>Website Builder</h3>
+        <p>Describe your dream website and watch Fluxio generate a stunning, responsive site — complete with content, layout, and styling.</p>
+      </div>
+      <div class="feature-card reveal">
+        <div class="feature-icon icon-purple">📱</div>
+        <h3>App Generator</h3>
+        <p>From simple tools to complex web apps — just describe the features you need and Fluxio handles the rest.</p>
+      </div>
+      <div class="feature-card reveal">
+        <div class="feature-icon icon-pink">🤖</div>
+        <h3>AI Agent Builder</h3>
+        <p>Create powerful AI agents that automate tasks, answer questions, and handle workflows — all with natural language.</p>
+      </div>
+      <div class="feature-card reveal">
+        <div class="feature-icon icon-green">⚡</div>
+        <h3>Instant Deploy</h3>
+        <p>Your creation goes live in seconds. No servers to configure, no hosting to manage — Fluxio handles deployment automatically.</p>
+      </div>
+      <div class="feature-card reveal">
+        <div class="feature-icon icon-orange">🎨</div>
+        <h3>Smart Design System</h3>
+        <p>AI picks the perfect fonts, colors, and layouts based on your description. Every output looks professionally designed.</p>
+      </div>
+      <div class="feature-card reveal">
+        <div class="feature-icon icon-blue">🔄</div>
+        <h3>Iterate with Chat</h3>
+        <p>Not happy with something? Just say what to change in plain language. Fluxio edits and updates in real time.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- HOW IT WORKS -->
+  <div class="how-wrap" id="how">
+    <div style="max-width:1200px;margin:0 auto;">
+      <div class="reveal">
+        <div class="section-tag">✦ Simple process</div>
+        <div class="section-title">Three Steps to Your Product</div>
+      </div>
+
+      <div class="steps">
+        <div class="step reveal">
+          <div class="step-num">1</div>
+          <div class="step-content">
+            <h3>Describe Your Idea</h3>
+            <p>Type what you want to build in plain language — as simple as texting a friend. No technical knowledge needed. The more detail you give, the better Fluxio understands your vision.</p>
+          </div>
+        </div>
+        <div class="step reveal">
+          <div class="step-num">2</div>
+          <div class="step-content">
+            <h3>AI Builds It Instantly</h3>
+            <p>Fluxio's AI engine processes your description and generates a complete, functional product — website, app, or AI agent — in seconds. You can preview it live before doing anything else.</p>
+          </div>
+        </div>
+        <div class="step reveal">
+          <div class="step-num">3</div>
+          <div class="step-content">
+            <h3>Refine &amp; Launch</h3>
+            <p>Chat with Fluxio to make changes, add features, or tweak the design. When you're happy, hit deploy and your creation is live on the internet — just like that.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CTA -->
+  <section class="cta-section" id="cta">
+    <div class="cta-card reveal">
+      <h2>Your Idea Deserves<br>to Be Built</h2>
+      <p>Stop letting technical barriers hold back your vision. Start with Fluxio today — it's free, fast, and powered by cutting-edge AI.</p>
+      <a href="#" class="btn-primary" style="font-size:1.05rem;padding:16px 40px;">
+        ⚡ Start Building for Free
+      </a>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="footer-logo">Fluxio</div>
+    <p>Build anything. No code. Just ideas.</p>
+    <p style="margin-top:16px;font-size:0.78rem;opacity:0.5;">© 2025 Fluxio. All rights reserved.</p>
+  </footer>
+
+  <script>
+    // === SCROLL REVEAL ===
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(e => {
+        if (e.isIntersecting) {
+          e.target.classList.add('visible');
+        }
+      });
+    }, { threshold: 0.12 });
+
+    document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+    // === PROMPT FILL ===
+    function fillPrompt(text) {
+      document.getElementById('promptInput').value = text;
+      document.getElementById('promptInput').focus();
+    }
+
+    // === PROMPT HANDLER ===
+    function handlePrompt() {
+      const val = document.getElementById('promptInput').value.trim();
+      if (!val) return;
+      // In real app: send to backend. For now, show feedback.
+      const btn = document.querySelector('.prompt-btn');
+      btn.textContent = '✓ Got it!';
+      btn.style.background = 'linear-gradient(135deg, #00ff88, #00c88c)';
+      setTimeout(() => {
+        btn.textContent = 'Build →';
+        btn.style.background = '';
+      }, 2000);
+    }
+
+    // Enter key support
+    document.getElementById('promptInput').addEventListener('keydown', e => {
+      if (e.key === 'Enter') handlePrompt();
+    });
+  </script>
+</body>
+</html>
